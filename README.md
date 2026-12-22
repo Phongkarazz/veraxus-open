@@ -1,0 +1,274 @@
+<div align="center">
+  <img src="docs/assets/veraxus-logo.svg" width="64" height="64" alt="Veraxus Logo" />
+  <h1>Veraxus</h1>
+  <p>
+    <strong>Autonomous AI Business Analytics Assistant for Vietnamese SMEs</strong><br />
+    Ask in plain Vietnamese or English — get SQL-verified answers, adaptive dashboards, anomaly alerts, and time-series forecasts without writing SQL or exposing raw ledgers.
+  </p>
+
+  <p>
+    <a href="https://veraxus-agent.streamlit.app/"><img src="https://img.shields.io/badge/Live_Demo-Streamlit_Cloud-0068FF?style=flat-square&labelColor=0B1220&logo=streamlit&logoColor=white" alt="Live Demo" /></a>
+    <img src="https://img.shields.io/badge/Python-3.11+-0284C7?style=flat-square&labelColor=0B1220&logo=python&logoColor=white" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/API-FastAPI_SSE-0EA5E9?style=flat-square&labelColor=0B1220&logo=fastapi&logoColor=white" alt="FastAPI SSE" />
+    <img src="https://img.shields.io/badge/UI-Streamlit-1E40AF?style=flat-square&labelColor=0B1220&logo=streamlit&logoColor=white" alt="Streamlit" />
+    <img src="https://img.shields.io/badge/Offline_AI-Ollama_3B-0F766E?style=flat-square&labelColor=0B1220" alt="Ollama 3B Offline" />
+    <img src="https://img.shields.io/badge/Tests-Open_Core_Unit_Suite-10B981?style=flat-square&labelColor=0B1220" alt="Open-Core Unit Tests" />
+  </p>
+
+  <p>
+    <a href="https://veraxus-agent.streamlit.app/"><strong>Live Demo</strong></a> ·
+    <a href="#open-core-architecture--private-ip">Open-Core Notice</a> ·
+    <a href="#product-showcase">Showcase</a> ·
+    <a href="#system-architecture">Architecture</a> ·
+    <a href="#fastapi-backend--sse-api">API</a> ·
+    <a href="#quickstart">Quickstart</a>
+  </p>
+
+  <br />
+
+  <img src="docs/screenshots/02_adaptive_dashboard.png" width="100%" alt="Veraxus Adaptive KPI Dashboard on Yến Sào Khánh Hòa SQLite dataset" />
+  <br />
+  <em>Adaptive BI dashboard generated automatically from the <strong>Yến Sào Khánh Hòa</strong> SME database (82 rows across 4 tables, 803.5M đ total revenue, 185.0M đ receivables, 77.0% collected, rendered in 36 ms).</em>
+</div>
+
+---
+
+## Impact at a Glance
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <strong>SQL-First Math</strong><br />
+      <sub>Read-only <code>SELECT</code> / <code>WITH</code><br />+ up to 3 silent repairs</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>16+ SME Rules</strong><br />
+      <sub>Cancelled/returned exclusion,<br />shorthand, lunar dates &amp; refusal</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>Hybrid Privacy</strong><br />
+      <sub>Schema-only cloud (<code>2.5–4K</code> tokens)<br />or 100% offline <code>0 VND</code> local AI</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <strong>Open-Core Tests</strong><br />
+      <sub>Unit &amp; integration suite<br />+ EX/FRR/TRR eval scorer</sub>
+    </td>
+  </tr>
+</table>
+
+### Why Veraxus
+
+Small and mid-sized businesses in Vietnam already record daily transactions across spreadsheets and POS exports (`KiotViet`, `Sapo`, `MISA`), yet turning those files into trustworthy answers still costs hours of manual merging or a full-time analyst salary (`VND 9.7–23.4M/month`). Veraxus works **next to the POS rather than replacing it**:
+
+- **Messy-file & cross-source ingestion (`server/engine/loader/`):** Parses multi-sheet `.xlsx`, `.csv`, `.sqlite`, and `.db` files with merged headers, mixed date formats (`dd/mm/yyyy` and Excel serials), multi-period `source_sheet` history, leading-zero phone numbers (`09xx...`), signed bank/e-wallet cashflows, and optional `README.md` business rules.
+- **Auditable, verified answers:** Every figure is computed by the database itself — never guessed by LLM prose — and surfaced alongside the raw result table and executable SQL query so owners and accountants can audit the math at any time.
+- **16+ Vietnamese SME operating rules:** Automatically filters cancelled/returned orders, prevents join fan-out double counting (`COUNT(DISTINCT ...)`), ranks negative outflows correctly (`SUM(ABS(...))`), understands unaccented shorthand (`"dthu hnay"`, `"sp"`), resolves lunar-solar dates, and refuses to fabricate numbers when a required column is missing.
+- **Schema-only cloud privacy + zero-network offline mode:** Cloud providers (`Gemini`, `OpenRouter`, `Qwen`) receive only table schema and minimal query context (`~2,500–4,000` input tokens) — never the full raw ledger. Privacy-sensitive organizations run locally through **Ollama** (`qwen2.5-coder:3b` default or fine-tuned `veraxus-coder:3b` GGUF) with zero outbound network traffic.
+
+---
+
+## Product Showcase
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/01_workspace_overview.png" width="100%" alt="Veraxus dark-mode workspace overview" />
+      <br />
+      <strong>1. Clean Dark-Mode Workspace</strong><br />
+      <sub>Single-line sidebar (<code>+ Chat Mới</code>, <code>Thiết lập</code>, <code>Dashboard CSDL</code>), table inspector (<code>chi_tiet_don_hang</code>, 6 columns), <code>VI</code>/<code>EN</code> switch, voice input, and 3 category executive query cards.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/02_adaptive_dashboard.png" width="100%" alt="Veraxus adaptive KPI dashboard" />
+      <br />
+      <strong>2. Adaptive Dashboard &amp; Full-Visibility KPIs</strong><br />
+      <sub>Four equal-height, zero-truncation KPI cards (<code>803,500,000 đ</code> total, <code>185,000,000 đ</code> unpaid receivables, top status <code>Còn nợ gối đầu</code> at <code>68.5%</code>, <code>82 rows · 4 tables</code>) synced with interactive monthly trend and ranking charts.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/03_verified_chat_bi_tabs.png" width="100%" alt="Veraxus verified chat chart with anomaly alert and BI tabs" />
+      <br />
+      <strong>3. Offline Verified Chat &amp; Mounted BI Tabs</strong><br />
+      <sub>Executed locally on <strong>Ollama (<code>qwen2.5-coder:3b</code>)</strong>: daily revenue trend (<code>Sep 2023 – Apr 2024</code>), automatic anomaly alert (<code>3</code> anomalies detected), and full mounted tabs (<code>Bảng số liệu &amp; Báo cáo</code>, <code>Insight &amp; Hành động</code>, <code>Dự báo xu hướng</code>).</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/04_onboarding_and_sources.png" width="100%" alt="Veraxus onboarding and multi-source configuration" />
+      <br />
+      <strong>4. Balanced Onboarding &amp; Source Setup</strong><br />
+      <sub>Two-column setup with quick-start demo launcher (<em>Awesome Chocolates</em>, local <code>veraxus-coder:3b</code>) alongside <em>Yến Sào Khánh Hòa</em>, multi-file <code>.xlsx</code>/<code>.csv</code>/<code>.sqlite</code> upload, and local/remote MySQL configuration.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## System Architecture
+
+Veraxus is organized as a decoupled Python monorepo separating the Streamlit web interface (`apps/web/`), the FastAPI SSE backend and analytical engine (`server/`), and the offline training/evaluation pipeline (`ml/`).
+
+```mermaid
+flowchart LR
+    UI["apps/web\nStreamlit UI, Adaptive KPIs,\nPlotly Charts & Streaming Steps"] --> API["server/api\nFastAPI v1 + SSE Stream\n& Persistent SQLite Sessions"]
+    API --> ENG["server/llm + server/engine\nSchema Linker, Multi-turn QueryState,\n5-Stage Maker-Checker & Read-Only SQL"]
+    ENG --> SB["Safe Execution\nSQLite / MySQL (SELECT/WITH)\n+ Python Sandbox & 3 Silent Repairs"]
+    SB --> MA["server/multi_agent + server/analytics\nIQR/Z-Score Anomalies, Holt-Winters ETS,\nPDF / Excel / Telegram / Email Export"]
+    UI -.-> ML["ml/eval\nPublic EX/FRR/TRR Scorer\n(Private datasets under DD/NDA)"]
+```
+
+### Core Capabilities
+
+| Capability | Implementation Highlights |
+| :--- | :--- |
+| **Multi-turn Agent & Streaming UI** | Structured `QueryState` + SQLite-persisted conversation history (`server/database/session_store.py`, `server/llm/query_state.py`), rendered with Claude-style streaming action steps (`apps/web/ui/stream_renderer.py`) and full BI tabs mounted on completion. |
+| **4 AI Providers + Offline Mode** | **Ollama** (local offline `qwen2.5-coder:3b` default / fine-tuned `veraxus-coder:3b`), **Google Gemini** (`thinking_budget=0` + `504` fallback), **OpenRouter**, and **Alibaba Qwen**. |
+| **Maker-Checker Guardrails** | Preflight missing-column abstention, `16+` SME semantic checks, read-only SQL sanitizer (`SELECT`/`WITH` only), up to `3` silent self-repair retries, and a controlled Python sandbox for matrix/compound metrics. |
+| **Adaptive BI Dashboard & KPIs** | Auto-generated KPI cards with equal-height responsive wrapping (zero ellipsis truncation across arbitrary schemas), synced order-status filters, and zoomable Plotly Bar/Line/Donut/Scatter charts. |
+| **Anomaly Alerts & Forecasting** | `IQR` / `Z-score` outlier detection, period-over-period spikes/drops, revenue concentration warnings (`> 50%`), and **Holt-Winters / Exponential Smoothing (ETS)** forecasts with `95%` confidence intervals. |
+| **Bilingual UI & 1-Click Sharing** | Full `vi` / `en` localization (`server/shared/i18n/`), Web Speech API voice input, and `CSV` / `Excel` / `PDF` (ReportLab with bundled Unicode fonts) export plus **Telegram Bot** and **Email (SMTP)** delivery. |
+
+---
+
+## Open-Core Architecture & Private IP
+
+This public repository (`veraxus-open`) contains the **open-source application framework**: the FastAPI SSE backend, Streamlit 4-layer streaming UI, read-only SQL execution & sandbox runtime, persistent SQLite session store, adaptive BI dashboard, anomaly/forecasting analytics, and alias-invariant evaluation scorer (`ml/eval/ex_scorer.py`).
+
+To protect core intellectual property, the following components are **intentionally excluded from this public repository** and maintained in a separate private repository (*Shared under DD/NDA*):
+
+- **Proprietary System Prompts & Domain Rules:** Production prompt engineering modules, Vietnamese SME business rulebooks, and curated few-shot corpora. Clean generic starter prompts are provided in `server/llm/prompts/` and `server/llm/agent_prompts.py`.
+- **Training Datasets & Fine-Tuned Weights:** Synthetic SFT/DPO datasets, data-generation pipelines, Colab training scripts/notebooks, and fine-tuned `GGUF` / adapter artifacts.
+- **Blind Hold-Out Evaluation Sets:** The 120-case golden hold-out benchmark suite used for internal A/B regression gating.
+
+### Plugging In Private Extensions
+
+Without modifying the public framework, authorized deployments can mount private prompt and few-shot modules at runtime via environment variables:
+
+```bash
+export VERAXUS_PRIVATE_PROMPTS_MODULE="your_private_pkg.prompts"
+export VERAXUS_PRIVATE_FEW_SHOTS_MODULE="your_private_pkg.few_shots"
+```
+
+---
+
+## Local Offline AI & Evaluation (`ml/`)
+
+This public distribution ships the generic alias-invariant Execution Accuracy (`EX`), False Refusal Rate (`FRR`), and True Refusal Rate (`TRR`) scorer in `ml/eval/ex_scorer.py` alongside `scripts/eval_golden.py` (which accepts any caller-supplied `--dataset` JSONL file matching the public schema).
+
+Proprietary SFT/DPO training datasets, fine-tuned model weights, and the 120-case blind hold-out evaluation suite are kept private (*Shared under DD/NDA*). See [`ml/training/README.md`](ml/training/README.md) for details.
+
+---
+
+## FastAPI Backend & SSE API
+
+Versioned REST and Server-Sent Events endpoints defined in `server/api/routes.py` (OpenAPI docs at `http://localhost:8000/docs`):
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/healthz` | Service health check |
+| `GET` | `/api/v1/schema?source=...` | Inspect table and column schema summary for a data source |
+| `GET` | `/api/v1/dashboard/overview?source=...` | Fetch adaptive dashboard overview payload and KPIs |
+| `POST` | `/api/v1/query` | Execute a synchronous analytics query turn (`history` & `session_id`) |
+| `POST` | `/api/v1/query/stream` | Stream structured AI agent events over SSE (`text/event-stream`) |
+| `POST` | `/api/v1/sessions` | Create a persistent SQLite chat session |
+| `GET` | `/api/v1/sessions` | List recent sessions (filterable by `source`, `limit`) |
+| `GET` | `/api/v1/sessions/{session_id}` | Fetch session metadata and full turn history |
+| `DELETE` | `/api/v1/sessions/{session_id}` | Delete a persisted chat session |
+
+<details>
+  <summary><strong>View full monorepo structure</strong></summary>
+
+```text
+veraxus-open/
+├── app.py                              # Root Streamlit entrypoint
+├── Dockerfile                          # Multi-port container (Streamlit :8501 / FastAPI :8000)
+├── requirements*.txt                   # Split manifests (base, server, web, ml)
+├── apps/
+│   └── web/                            # Streamlit presentation layer & visualizations
+│       ├── app.py                      # Main UI orchestrator & workspace routing
+│       ├── assets/fonts/               # Bundled Unicode fonts for Vietnamese PDF export
+│       ├── ui/                         # Branding, Onboarding, Sidebar, CRM Dashboard, Stream Renderer
+│       └── visualization/              # Plotly smart charts, dashboard charts & zoom modal
+├── server/
+│   ├── api/                            # FastAPI v1 app, routes, Pydantic schemas & services
+│   ├── engine/                         # Core SQL/data engine: loader, schema_context, temporal, sandbox
+│   ├── llm/                            # Agent loop, Gemini tool loop, starter prompts + private hook
+│   ├── multi_agent/                    # Supervisor, Data Auditor/Engineer, Anomaly & Strategy agents
+│   ├── analytics/                      # IQR/Z-score anomalies, Holt-Winters ETS, PDF/XLSX export
+│   ├── database/                       # SQLite/MySQL connectors, upload workspaces, session store, demos
+│   └── shared/                         # Config store, column labels & bilingual i18n (vi / en)
+├── ml/
+│   ├── eval/                           # Public EX/FRR/TRR scorer & evaluation harness
+│   └── training/                       # Private-core notice (datasets/weights shared under DD/NDA)
+├── data/seeds/                         # 3 Vietnamese SME workspaces + Yen Sao & Northwind seeds
+├── scripts/                            # eval_golden.py, benchmark_agent.py & seed builders
+├── docs/                               # Brand SVG, uniform screenshots, ADR-0001 & product.specifics.md
+└── tests/                              # Open-core automated unit & integration tests
+```
+
+</details>
+
+---
+
+## Quickstart
+
+### 1. Streamlit Web UI (Local)
+
+```bash
+git clone https://github.com/Phongkarazz/veraxus-open.git
+cd veraxus-open
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Choose a built-in demo dataset (*Awesome Chocolates*, *Yến Sào Khánh Hòa*, or Vietnamese SME workspaces) or upload your own `.xlsx`/`.csv`/`.sqlite` files, then pick a Cloud API key or local **Ollama**.
+
+### 2. FastAPI SSE Backend
+
+```bash
+pip install -r requirements-server.txt
+uvicorn server.api.app:app --host 0.0.0.0 --port 8000
+```
+
+### 3. 100% Offline AI via Ollama
+
+Install [Ollama](https://ollama.com/) and pull the open-weights default model:
+
+```bash
+ollama pull qwen2.5-coder:3b
+```
+
+Private fine-tuned weights (`veraxus-coder:3b` GGUF) and training pipelines are shared separately under DD/NDA.
+
+### 4. Docker
+
+```bash
+docker build -t veraxus-app .
+# Streamlit UI on :8501
+docker run -p 8501:8501 veraxus-app
+# FastAPI SSE backend on :8000
+docker run -p 8000:8000 veraxus-app uvicorn server.api.app:app --host 0.0.0.0 --port 8000
+```
+
+---
+
+## Automated Testing & Evaluation Harness
+
+```bash
+# Run open-core unit tests
+python3 -m unittest discover -s tests/unit -t . -p "test_*.py"
+
+# Run evaluation gate with your own JSONL eval dataset
+python3 scripts/eval_golden.py --dataset path/to/eval.jsonl --provider ollama --model qwen2.5-coder:3b
+```
+
+The proprietary 120-case blind hold-out evaluation set is maintained in the private repository (*Shared under DD/NDA*).
+
+---
+
+## Roadmap
+
+| Phase | Milestone | Focus |
+| :--- | :--- | :--- |
+| **01 · Live** | **MVP** | Excel/CSV/SQLite/MySQL ingestion, 5-stage maker-checker SQL engine, FastAPI SSE backend with persistent sessions, offline Ollama (`qwen2.5-coder:3b` / `veraxus-coder:3b`), adaptive full-visibility dashboard, anomaly & ETS forecasting, PDF/Excel/Telegram export. |
+| **02 · Next** | **Connect** | One-click Google Sheets sync, direct `KiotViet`/`Sapo`/`MISA` export workflows, role-based access, and scheduled Zalo/Telegram briefings. |
+| **03 · Planned** | **Specialise** | Vertical template packs and KPI libraries for Pharmacy, F&B, and Building Materials. |
+| **04 · Future** | **Platform** | Consent-based industry benchmarks, accounting-firm multi-client plans, and private-server/local-AI bundles. |
