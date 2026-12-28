@@ -80,7 +80,12 @@ APP_CSS_PART_1 = """
     section[data-testid="stSidebar"] {
         border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
         background-color: #0F1219 !important;
-        min-width: 300px !important;
+    }
+    section[data-testid="stSidebar"][aria-expanded="true"] {
+        width: 280px !important;
+        min-width: 260px !important;
+        max-width: 300px !important;
+        flex: 0 0 280px !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
@@ -103,7 +108,10 @@ APP_CSS_PART_1 = """
         padding-bottom: 2.8rem !important;
         padding-left: 2rem !important;
         padding-right: 2rem !important;
-        max-width: 1040px !important;
+        max-width: min(1040px, 100%) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
         margin-left: auto !important;
         margin-right: auto !important;
     }
